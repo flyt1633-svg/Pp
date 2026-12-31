@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ليالي المدينة</title>
+<style>
+  :root{
+    --host-bg:#0b0b10;--host-fg:#f2f2f7;--host-fg-muted:#9a9aa5;
+    --host-card:#15151d;--host-card-fg:#f2f2f7;--host-input:#1c1c26;
+    --host-muted:#22222e;--host-border:#2a2a37;--host-border-hover:#3a3a4a;
+    --host-primary:#e0457b;--host-secondary:#232330;--host-secondary-fg:#f2f2f7;
+  }
+  *{-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+  html,body{margin:0;background:var(--host-bg);color:var(--host-fg)}
+  body{font-family:-apple-system,system-ui,"SF Arabic",sans-serif;
+    padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 24px);
+    -webkit-user-select:none;user-select:none}
+  #app{max-width:420px;margin:0 auto;font-size:14px}
+  .ttl{font-size:18px;font-weight:600;text-align:center;margin:2px 0 12px}
+  .card{background:var(--host-card);border:1px solid var(--host-border);border-radius:12px;padding:12px;margin-bottom:10px}
+  .btn{display:block;width:100%;text-align:right;background:var(--host-secondary);color:var(--host-secondary-fg);border:1px solid var(--host-border);border-radius:10px;padding:12px;font-size:14px;font-family:inherit;cursor:pointer;margin-bottom:8px}
+  .btn:active{opacity:.7}
+  .btn.p{background:var(--host-primary);color:#fff;border-color:transparent;font-weight:500;text-align:center}
+  .btn.g{background:transparent;text-align:center;font-size:13px;color:var(--host-fg-muted)}
+  .btn:disabled{opacity:.35}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--host-fg-muted);margin-bottom:8px}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+  .st{background:var(--host-muted);border-radius:8px;padding:6px 2px;text-align:center;font-size:11px;color:var(--host-fg-muted)}
+  .st b{display:block;font-size:14px;color:var(--host-fg);font-weight:500}
+  .bar{height:6px;background:var(--host-muted);border-radius:99px;overflow:hidden;margin:6px 0}
+  .bar i{display:block;height:100%;background:var(--host-primary);border-radius:99px;transition:width .3s}
+  .gc{display:flex;gap:10px;align-items:center;background:var(--host-card);border:1px solid var(--host-border);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
+  .av{width:42px;height:42px;border-radius:99px;flex:0 0 42px;display:grid;place-items:center;font-weight:500;color:#fff;font-size:16px}
+  .nm{font-weight:500;font-size:14px}
+  .mt{font-size:11px;color:var(--host-fg-muted)}
+  .tag{font-size:10px;border:1px solid var(--host-border);border-radius:99px;padding:1px 7px;color:var(--host-fg-muted)}
+  .bub{background:var(--host-muted);border-radius:10px;padding:10px;font-size:13px;line-height:1.7;margin-bottom:8px}
+  .scene{font-size:14px;line-height:2}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .row2 .btn{margin:0}
+  .warn{font-size:11.5px;color:var(--host-fg-muted);border:1px dashed var(--host-border);border-radius:8px;padding:8px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const KEY='venice_love_v1';
+const GIRLS=[
+ {id:'reem',n:'ريم',t:'زميلة العمل',st:'int',stl:'تحب الذكاء والكلام الجدي',c:'#a855f7'},
+ {id:'dana',n:'دانة',t:'مدربة الجيم',st:'str',stl:'تحب القوة والتمرين',c:'#14b8a6'},
+ {id:'lujain',n:'لُجين',t:'الجارة الفنانة',st:'cha',stl:'تحب الجرأة والفن',c:'#f59e0b'},
+ {id:'sara',n:'سارة',t:'مديرة في منتصف الثلاثين',st:'cha',stl:'تحب الثقة والأناقة — وتصعّب عليك',c:'#ef4444'}
+];
+const TH=[25,50,75,100],LAB=['تعارف','إعجاب','ود','لهفة','عشق'];
+const GATE={sara:[3,5,7,9]};
+const GIFTS=[{n:'وردة',c:80,a:3},{n:'عطر',c:220,a:8},{n:'سوار',c:500,a:16}];
+const CHAT={
+ reem:[
+  {t:'تسألها عن مشروعها الجديد باهتمام حقيقي',g:1,r:'«ما توقعت أحد يسألني عن التفاصيل… عجبني إنك مهتم.» تبتسم وتقرّب كرسيها.'},
+  {t:'تعلّق على الكتاب اللي على مكتبها',g:1,r:'«إنت قريته؟» عيونها تلمع. «خلاص، بنتكلم عنه على القهوة.»'},
+  {t:'تساعدها في ملف صعب قبل ما تطلبه منك',g:1,r:'«الله يسعدك.» تضع يدها على كتفك ثانية أطول من اللازم.'},
+  {t:'تمدح شكلها بس',g:0,r:'«شكراً…» تبتسم بأدب وترجع للشاشة.'},
+  {t:'تحكي نكتة سخيفة عن المدير',g:0,r:'تضحك ضحكة قصيرة. «حلوة.»'},
+  {t:'تسألها عن برجها',g:0,r:'«جوزاء.» وتشرب قهوتها.'}],
+ dana:[
+  {t:'تطلب منها برنامج تمرين متقدم',g:1,r:'«أخيراً واحد يبي يشتغل جد.» تكتب لك برنامج كامل بتركيز.'},
+  {t:'تتحداها في عقلة',g:1,r:'تضحك وتنزل معك على الأرض. «خسرت… اللي يخسر يسوي عشرين سكوات.»'},
+  {t:'تسألها عن التغذية والبروتين',g:1,r:'«إنت تفهم.» تعطيك نصائحها بحماس وتقف قريب منك.'},
+  {t:'تقول لها الجيم ما يناسبك',g:0,r:'«كلهم يقولون كذا في أول أسبوع.»'},
+  {t:'تطلب تمرين خفيف',g:0,r:'«خفيف؟ طيب… بس ما بتشوف نتيجة.»'},
+  {t:'تمدح شعرها بس',g:0,r:'«مربوط كله عرق.» ترفع حاجبها.'}],
+ lujain:[
+  {t:'تطلب تشوف كل لوحاتها',g:1,r:'«كلها؟» تتردد لحظة ثم تفتح الباب. «تعال… بس لا تحكم بسرعة.»'},
+  {t:'تعطيها رأيك بصراحة في لوحة ما عجبتك',g:1,r:'«أخيراً واحد ما يجامل.» تقرّب منك. «قل لي أكثر.»'},
+  {t:'تعرض عليها تخرجون لمعرض',g:1,r:'تحط فرشاتها وتناظرك. «موعد؟»'},
+  {t:'تسألها عن الطقس',g:0,r:'«حار.» وتكمل الرسم.'},
+  {t:'تقول لها الفن ما تفهم فيه',g:0,r:'«كلهم يقولون كذا.» ترفع كتفها.'},
+  {t:'تطلب منها تجيب لك قهوة',g:0,r:'تروح تجيب وتنشغل.'}],
+ sara:[
+  {t:'تعطيها رأي مخالف بثقة وتدافع عنه',g:1,r:'توقف لحظة ثم تبتسم ببطء. «أخيراً أحد ما يقول آمين.» تقرّب كوبها من كوبك.'},
+  {t:'تلاحظ تفصيل في أناقتها وتعلّق عليه بدقة',g:1,r:'«عجبك؟» ترفع معصمها بهدوء لتوريك الساعة. «ذوقك أحسن من أغلب اللي حولي.»'},
+  {t:'تقترح عليها مكان راقي وتتكفل بالحجز',g:1,r:'«جرأة…» تناظرك ثانيتين. «خلّها الخميس، ولا تتأخر.»'},
+  {t:'تجاملها على شكلها بشكل عادي',g:0,r:'«كلهم يقولون كذا.» ترفع كتفها.'},
+  {t:'تسألها عن عمرها',g:0,r:'«خمّن.» وتتركك تخمّن وحدك.'},
+  {t:'تتكلم عن نفسك كثير',g:0,r:'تسمع بصبر، وتشوف ساعتها مرة.'}]
+};
+const SCENES={
+ reem:[
+  'البريك صار أطول من اللازم وأنتما واقفان عند ماكينة القهوة. ريم تضحك على تعليقك، وبعدها تسكت فجأة وتنزّل عينها. «تدري إنك أول واحد في الشركة يقرأ الكتاب اللي على مكتبي؟» تقرّب خطوة، عطرها يسبقها. «خلنا نطوّل البريك كل يوم.»',
+  'المصعد يوقف في دور فاضي. ريم تسبقك للخارج وتسحبك من معصمك إلى الدرج. «ما فيه كاميرات هنا.» تحط يدها على صدرك وتقبلك ببطء، لسانها يفتح شفتيك وأنفاسها تتقطع. تنزل يدها لخصرك وتشدك أقرب حتى يلتصق جسمك بجسمها.',
+  'في سيارتك تحت بيتها، حزامها مفتوح. يدك على ركبتها تطلع ببطء تحت التنورة القصيرة، وهي ترفع راسها للسماء وتعض شفتها. «لا توقف.» أصابعك تلقى البلل قبل ما توصل، وأنفاسها تكسر صمت الشارع. تنزل بيدها على فخذك وتضغط.',
+  'شقتها، والباب ما تسكّر زين من كثر ما دخلتما بسرعة. تسحب بلوزتك من فوق راسك وأنت تسحبها هي، وكل شي يطيح على الأرض في الطريق للغرفة. تنام على ظهرها وتفتح ساقيها وتقول بصوت واطي: «تعال… وخلّها ليلة ما ننساها.» وتبقى الليلة كلها على إيقاع أنفاسها وأظافرك في ظهرك.'],
+ dana:[
+  'دانة تعدّل وقفتك بيدها على كتفك، ثم تنزل تلمس بطنك. «شدّ هنا.» أصابعها تتحرك تحت التيشيرت شبر زيادة عن اللازم، وتبتسم لك في المراية. «أشوف عندك إمكانيات… بس تحتاج أحد يشدّ عليك.»',
+  'تمرين متأخر والقاعة فاضية. بعد آخر سِت، تجلس جنبك وتاخذ نفس طويل وتقبلك. جسمها مبلول بالعرق ودافئ، وقبلتها قوية مثل كل شي تسويه. «خلّنا نكمل التمرين في الدش.»',
+  'الساونا فاضية والمنشفة ما تكفي اثنين. تجلس على ركبتك وتخلّي المنشفة تطيح. يدك تتحرك على ظهرها المبلول وتنزل، وهي تتنفس بعمق وتحط يدها على راسك. «حرارتك أعلى من حرارة الغرفة.»',
+  'في بيتها، تخلع التيشيرت في الممر وتدفعك على السرير. جسمها كله فوق جسمك، عضلات ظهرها تنشد تحت يدك وهي تتحرك فوقك ببطء وتعض رقبتك. «أنت تعبت اليوم… خلاص، أنا أشتغل.»'],
+ lujain:[
+  'لُجين تفتح لك الاستوديو وتراويك لوحاتها واحدة واحدة، واقفة قريب مرة إن كتفها يلمس كتفك. «هذي ما حد شافها قبلك.» تنزّل عينها على شفتك وترجع للوحة، وتحمرّ أذنها.',
+  'تقرر ترسمك وتخليك تجلس على السرير. تشتغل بتركيز وهي بتيشيرت واسع وبدون شيء تحته، وكل ما تقرّب تنسى الفرشاة في يدها. «ما أقدر أرسم وعينك فيني كذا.» تنزل الفرشاة وتقبلك.',
+  'تلطخ أصابعها بالفحم الأسود وتمرّرها على صدرك، ثم تمسحها بلسانها. تسحبك من رقبتك وتهمس: «أبيك لوحة الحين.» تخلع القميص كله وتقف قدامك تحت الضوء.',
+  'تنام على ظهرها على أرض الاستوديو، وألوان على ورق متناثر حواليها. تسحبك من حزامك وتفتح ساقيها. «سوّها زي ما تحب… بس لا تسكت.» والأصوات في الاستوديو تصير أحلى من أي موسيقى.'],
+ sara:[
+  'طاولتها في المقهى الراقي، وتنظر لك من فوق كوبها. «تعرف إنك أول واحد يقعد معي وما يحاول يعجبني؟» تحط الكوب وتنزل يدها على الطاولة، وأصابعها تلمس معصمك ببطء وتضغط. «خلّني أشوف كم تصمد.»',
+  'في سيارتها، توقف المحرك وتسكت لحظة. بعدها تسحب رقبتك إليها وتقبلك بقوة، تتحكم في الإيقاع كله. تنزل يدها على فخذك وتضغط، وتهمس بين القبلات: «لا تحاول تسوق، أنا أسوق.»',
+  'مكتبها بعد الدوام، والأباجورة شغالة والقاعة صامتة. تدفعك على الطاولة وتفتح أزرار قميصك واحد واحد ببطء مقصود. تنزل بفمها على رقبتك وصدرك، وتوقف كل مرة تحس إن أنفاسك تفلت منها. «الصبر… أنا ما أستعجل.»',
+  'بيتها، وكأس نبيذ على الطاولة ما أحد لمسه. تسحبك من ربطتك إلى الغرفة وتخلّيك تجلس، ثم تخلع فستانها ببطء وأنت تنظر. تقرّب حتى يصير وجهها قريب من وجهك وتهمس: «الليلة أنت تسمع كلامي كله.» وتدفعك على ظهرك.']
+};
+function fresh(){const g={};GIRLS.forEach(x=>g[x.id]={aff:0,seen:[false,false,false,false],done:false});
+ return{day:1,energy:20,money:150,str:0,int:0,cha:0,screen:'hub',girl:null,reply:'',scene:null,msg:'أهلاً بك. ابدأ بالتعرف، وطوّر نفسك — كل وحدة لها شي تحبه.'}}
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.girls)S=fresh();
+GIRLS.forEach(g=>{if(!S.girls[g.id])S.girls[g.id]={aff:0,seen:[false,false,false,false],done:false}});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function girl(id){return GIRLS.find(x=>x.id===id)}
+function statOf(id){const g=girl(id);return g.id==='sara'?Math.floor((S.int+S.cha)/2):S[g.st]}
+function lab(a){return a>=100?'عشق':a>=75?'لهفة':a>=50?'ود':a>=25?'إعجاب':'تعارف'}
+function render(){const a=document.getElementById('app');
+ if(S.screen==='hub')a.innerHTML=hub();
+ else if(S.screen==='girl')a.innerHTML=girlScreen();
+ else if(S.screen==='shop')a.innerHTML=shop();
+ else if(S.screen==='scene')a.innerHTML=sceneScreen();
+ save();window.scrollTo(0,0)}
+function top(){return `<div class="top"><span>يوم ${S.day}</span><span>طاقة ${S.energy}/20</span><span>${S.money} ريال</span></div>
+ <div class="grid4"><div class="st">قوة<b>${S.str}</b></div><div class="st">ذكاء<b>${S.int}</b></div>
+ <div class="st">جاذبية<b>${S.cha}</b></div><div class="st">قلوب<b>${GIRLS.filter(g=>S.girls[g.id].done).length}/${GIRLS.length}</b></div></div>`}
+function hub(){let h=`<div class="ttl">ليالي المدينة</div>`+top();
+ h+=`<div class="card" style="font-size:12.5px;line-height:1.7;color:var(--host-fg-muted)">${S.msg}</div>`;
+ GIRLS.forEach(g=>{const s=S.girls[g.id];
+  h+=`<div class="gc" onclick="openG('${g.id}')"><div class="av" style="background:${g.c}">${g.n[0]}</div>
+  <div style="flex:1"><div class="nm">${g.n} <span class="tag">${g.t}</span></div>
+  <div class="bar"><i style="width:${s.aff}%;background:${g.c}"></i></div>
+  <div class="mt">${lab(s.aff)} · ${s.aff}% ${s.done?'· مكتملة':''}</div></div></div>`});
+ h+=`<div class="card"><div class="mt" style="margin-bottom:8px">طوّر نفسك (٣ طاقة لكل فعل)</div><div class="row2">
+  <button class="btn" ${S.energy<3?'disabled':''} onclick="act('str')">جيم · +قوة</button>
+  <button class="btn" ${S.energy<3?'disabled':''} onclick="act('int')">قراءة · +ذكاء</button>
+  <button class="btn" ${S.energy<3?'disabled':''} onclick="act('cha')">عناية · +جاذبية</button>
+  <button class="btn" ${S.energy<3?'disabled':''} onclick="work()">شغل · +فلوس</button></div>
+  <button class="btn p" style="margin-top:8px" onclick="sleep()">نَم (يوم جديد)</button>
+  <button class="btn g" onclick="reset()">إعادة من الصفر</button></div>`;
+ return h}
+function openG(id){S.girl=id;S.screen='girl';S.reply='';render()}
+function girlScreen(){const g=girl(S.girl),s=S.girls[S.girl];
+ let h=`<div class="top"><span onclick="back()">‹ رجوع</span><span>${S.energy}/20 طاقة</span><span>${S.money} ريال</span></div>`;
+ h+=`<div class="card"><div style="display:flex;gap:10px;align-items:center"><div class="av" style="background:${g.c}">${g.n[0]}</div>
+  <div style="flex:1"><div class="nm">${g.n}</div><div class="mt">${g.stl}</div>
+  <div class="bar"><i style="width:${s.aff}%;background:${g.c}"></i></div>
+  <div class="mt">${lab(s.aff)} · ${s.aff}% · قوتك عندها: ${statOf(S.girl)}</div></div></div></div>`;
+ if(GATE[S.girl]){const n=TH.findIndex((t,i)=>s.aff>=t&&!s.seen[i]);
+  if(n>-1&&statOf(S.girl)<GATE[S.girl][n])h+=`<div class="warn">سارة ما تنفتح على ${LAB[n+1]} قبل ما ترفع (ذكاء+جاذبية)/٢ إلى ${GATE[S.girl][n]}. روّح طوّر نفسك وارجع.</div>`}
+ if(s.aff>=100)h+=`<div class="card" style="text-align:center;font-size:13px">وصلت النهاية مع ${g.n}. تقدر تكمل مع غيرها.</div>`;
+ if(S.reply)h+=`<div class="bub">${S.reply}</div>`;
+ h+=`<div class="card"><div class="mt" style="margin-bottom:8px">كلّمها (طاقة ١)</div>`;
+ CHAT[S.girl].slice().sort(()=>Math.random()-.5).slice(0,3).forEach(o=>{
+  h+=`<button class="btn" ${S.energy<1?'disabled':''} onclick="talk(${CHAT[S.girl].indexOf(o)})">${o.t}</button>`});
+ h+=`</div><button class="btn p" onclick="S.screen='shop';render()">الهدايا</button>`;
+ return h}
+function shop(){const g=girl(S.girl);
+ let h=`<div class="top"><span onclick="S.screen='girl';render()">‹ رجوع</span><span>${S.money} ريال</span></div>`;
+ h+=`<div class="card"><div class="mt" style="margin-bottom:8px">هدية لـ ${g.n} — ترفع الإعجاب فوراً</div>`;
+ GIFTS.forEach((x,i)=>{h+=`<button class="btn" ${S.money<x.c?'disabled':''} onclick="gift(${i})">${x.n} · ${x.c} ريال · +${x.a}</button>`});
+ return h+`</div>`}
+function sceneScreen(){const g=girl(S.girl),i=S.scene;
+ return `<div class="card"><div class="nm" style="color:${g.c};margin-bottom:6px">${g.n} — ${LAB[i+1]}</div>
+ <div class="scene">${SCENES[S.girl][i]}</div></div><button class="btn p" onclick="S.screen='girl';render()">تمام</button>`}
+function checkScenes(id){const s=S.girls[id],gate=GATE[id];
+ for(let i=0;i<4;i++){if(s.aff>=TH[i]&&!s.seen[i]){
+  if(gate&&statOf(id)<gate[i])return false;
+  s.seen[i]=true;S.scene=i;S.screen='scene';if(i===3)s.done=true;return true}}
+ return false}
+function addAff(id,v){S.girls[id].aff=Math.min(100,S.girls[id].aff+v);if(!checkScenes(id))S.screen='girl'}
+function talk(i){if(S.energy<1)return;S.energy--;const o=CHAT[S.girl][i];
+ const b=o.g?(2+Math.floor(statOf(S.girl)/2)):1;
+ S.reply=o.r+(o.g?` <span class="mt">(+${b} إعجاب)</span>`:` <span class="mt">(+1 إعجاب)</span>`);
+ addAff(S.girl,b);render()}
+function gift(i){const x=GIFTS[i];if(S.money<x.c)return;S.money-=x.c;
+ S.reply=`قدّمت لها ${x.n}. <span class="mt">(+${x.a} إعجاب)</span>`;addAff(S.girl,x.a);render()}
+function act(k){if(S.energy<3)return;S.energy-=3;
+ if(k==='str'){S.str=Math.min(10,S.str+1);S.msg='تمرين كامل. القوة صارت '+S.str+'.'}
+ if(k==='int'){S.int=Math.min(10,S.int+1);S.msg='قرأت صفحات كثيرة. الذكاء صار '+S.int+'.'}
+ if(k==='cha'){S.cha=Math.min(10,S.cha+1);S.msg='عناية وتنسيق. الجاذبية صارت '+S.cha+'.'}
+ if(S.screen==='girl'&&S.girl)checkScenes(S.girl);render()}
+function work(){if(S.energy<3)return;S.energy-=3;const m=40+Math.floor(Math.random()*60);
+ S.money+=m;S.msg='شفت شفت في المقهى وخذت '+m+' ريال.';render()}
+function sleep(){S.energy=20;S.day++;S.msg='نمت وصحيت مصحصح. يوم '+S.day+'.';S.screen='hub';render()}
+function back(){S.screen='hub';S.reply='';render()}
+function reset(){if(confirm('تبدأ من الصفر؟')){S=fresh();render()}}
+render();
+</script>
+</body>
+</html>
